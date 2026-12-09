@@ -5,5 +5,5 @@
 // Nunca coloque aqui uma chave secreta (sb_secret_... ou service_role).
 window.ESTOQUE_CONFIG = {
   supabaseUrl: "https://zhphmpamdrsshyimujey.supabase.co",
-  supabaseAnonKey: ""
+  supabaseAnonKey: "sb_publishable_flCE21Los2u_WlfrKJb5hw_yimZyVAW"
 };
