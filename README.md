@@ -33,19 +33,19 @@ Nesse ponto o sistema já funciona em **modo local**.
 3. Em **Authentication**:
    - desative o cadastro público de usuários (a opção que permite novos cadastros), para só a equipe entrar;
    - em **Users → Add user**, crie um usuário com e-mail e senha para cada pessoa ou loja.
-4. Em **Project Settings → API** (ou *Data API*), copie a **Project URL** e a chave **anon public**.
+4. Em **Project Settings → API Keys**, copie a chave **Publishable** (começa com `sb_publishable_`). A **Project URL** aparece na página inicial do projeto.
 5. Edite `config.js` no GitHub (ícone de lápis) e cole os dois valores:
 
    ```js
    window.ESTOQUE_CONFIG = {
      supabaseUrl: "https://xxxxxxxx.supabase.co",
-     supabaseAnonKey: "eyJhbGciOi..."
+     supabaseAnonKey: "sb_publishable_..."
    };
    ```
 
 6. Salve (*Commit changes*). Ao abrir o site, vai aparecer a tela de login. Depois de entrar, cada alteração aparece ao vivo nas outras lojas.
 
-A chave *anon* foi feita para ficar no código do site. Quem protege os dados é o login, junto com as regras criadas pelo `supabase.sql`. **Nunca** coloque no `config.js` a chave `service_role`.
+A chave *publishable* foi feita para ficar no código do site. Quem protege os dados é o login, junto com as regras criadas pelo `supabase.sql`. **Nunca** coloque no `config.js` uma chave secreta (`sb_secret_...` ou `service_role`).
 
 ## O que dá para fazer
 

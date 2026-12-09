@@ -1,9 +1,9 @@
 // Configuração do banco compartilhado (Supabase).
-// Deixe vazio para usar o modo local (dados salvos só no navegador).
-// Preencha com a "Project URL" e a chave "anon public" do seu projeto Supabase
-// para as quatro lojas compartilharem o mesmo estoque.
-// A chave anon é pública por natureza: quem protege os dados é o login + as regras do supabase.sql.
+// Com supabaseAnonKey vazio, o site funciona em modo local (dados salvos só no navegador).
+// Cole em supabaseAnonKey a chave "Publishable" do projeto (começa com sb_publishable_).
+// Ela é pública por natureza: quem protege os dados é o login + as regras do supabase.sql.
+// Nunca coloque aqui uma chave secreta (sb_secret_... ou service_role).
 window.ESTOQUE_CONFIG = {
-  supabaseUrl: "",
+  supabaseUrl: "https://zhphmpamdrsshyimujey.supabase.co",
   supabaseAnonKey: ""
 };

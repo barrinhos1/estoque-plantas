@@ -22,6 +22,11 @@ create trigger stock_touch before update on public.stock for each row execute fu
 alter table public.stock enable row level security;
 alter table public.movs enable row level security;
 
+-- Libera as tabelas para a API do site (só usuários logados)
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.stock to authenticated;
+grant select, insert on public.movs to authenticated;
+
 drop policy if exists "equipe le estoque" on public.stock;
 drop policy if exists "equipe cria estoque" on public.stock;
 drop policy if exists "equipe altera estoque" on public.stock;
