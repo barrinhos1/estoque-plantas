@@ -1,63 +1,54 @@
-# Estoque das lojas
+# Horto Recanto da Fran — estoque das unidades
 
-Sistema de estoque de plantas para quatro lojas: **Vivendas, Barroco, Alcino e Inoã**.
-Mostra quantas plantas cada loja tem, o que precisa de reposição e o que circulou entre as lojas.
-O catálogo inicial tem 166 plantas comuns em hortos.
+Site público onde os clientes veem quais plantas cada unidade tem — **Inoã, Barroco e Carlos Marighella** —, com quantidade e preço.
+Só o administrador altera o estoque, entrando pela **Área do administrador** no rodapé do site.
 
-O sistema é um site estático (`index.html`) que roda no GitHub Pages e funciona de dois jeitos:
+- Site: https://barrinhos1.github.io/estoque-plantas/
+- Catálogo inicial: 166 plantas comuns em hortos (quantidades e preços de exemplo; ajuste para os reais).
 
-| Modo | Como ativa | Onde ficam os dados |
+## Como funciona
+
+| Parte | Onde fica | Quem altera |
 |---|---|---|
-| **Local** | `config.js` vazio (padrão) | Só no navegador de quem está usando. Bom para testar. |
-| **Compartilhado** | `config.js` preenchido com o Supabase | Num banco online, igual para as quatro lojas, com login e atualização ao vivo. |
+| Visual e lógica do site | Este repositório (`index.html`, `dados.js`) | Só o dono do repositório no GitHub |
+| Estoque (quantidades, preços, plantas novas) | Banco Supabase | Só o e-mail cadastrado na tabela `admins` |
 
-> Quantidades iniciais e preços são de exemplo. Ajuste para os números reais de cada loja.
+Repositório público no GitHub quer dizer que qualquer um pode **ver** o código; só o dono pode **alterar**.
+No Supabase, visitantes sem login só conseguem ler o estoque. As regras estão em `supabase.sql`.
 
----
+## Usar no dia a dia
 
-## 1. Colocar o site no ar (GitHub Pages)
+1. Abra o site e clique em **Área do administrador**, no rodapé.
+2. Entre com o seu e-mail e senha.
+3. Escolha uma unidade no topo para ajustar quantidades com − e +, ou clique numa planta para corrigir a contagem, mudar o preço, o estoque mínimo ou transferir entre unidades.
+4. Os clientes veem as mudanças na hora.
 
-1. Crie um repositório no GitHub (por exemplo, `estoque-plantas`). Na conta gratuita, o GitHub Pages exige repositório **público**. O código não tem nenhum segredo: o estoque fica no Supabase, protegido por login.
-2. Envie os arquivos desta pasta para o repositório: `index.html`, `config.js`, `supabase.sql`, `README.md` e `.nojekyll`.
-   Pelo site do GitHub, use **Add file → Upload files** e arraste os arquivos.
-3. No repositório, vá em **Settings → Pages**. Em *Build and deployment*, escolha **Deploy from a branch**, a branch `main` e a pasta `/ (root)`, e salve.
-4. Em um ou dois minutos o site fica em `https://SEU-USUARIO.github.io/estoque-plantas/`.
+## Trocar o administrador (por exemplo, se o horto for vendido)
 
-Nesse ponto o sistema já funciona em **modo local**.
+1. No Supabase, em **Authentication → Users → Add user**, crie o login do novo responsável (marque *Auto confirm user*).
+2. No **SQL Editor**, rode, trocando os e-mails:
 
-## 2. Compartilhar o estoque entre as lojas (Supabase, gratuito)
-
-1. Crie uma conta e um projeto em [supabase.com](https://supabase.com). Use a região de São Paulo, se for oferecida.
-2. No projeto, abra o **SQL Editor**, cole todo o conteúdo de `supabase.sql` e clique em **Run**.
-   Isso cria as tabelas, as regras de acesso, a atualização ao vivo e o estoque inicial das 166 plantas.
-3. Em **Authentication**:
-   - desative o cadastro público de usuários (a opção que permite novos cadastros), para só a equipe entrar;
-   - em **Users → Add user**, crie um usuário com e-mail e senha para cada pessoa ou loja.
-4. Em **Project Settings → API Keys**, copie a chave **Publishable** (começa com `sb_publishable_`). A **Project URL** aparece na página inicial do projeto.
-5. Edite `config.js` no GitHub (ícone de lápis) e cole os dois valores:
-
-   ```js
-   window.ESTOQUE_CONFIG = {
-     supabaseUrl: "https://xxxxxxxx.supabase.co",
-     supabaseAnonKey: "sb_publishable_..."
-   };
+   ```sql
+   update public.admins set email = 'novo@email.com' where email = 'antigo@email.com';
    ```
 
-6. Salve (*Commit changes*). Ao abrir o site, vai aparecer a tela de login. Depois de entrar, cada alteração aparece ao vivo nas outras lojas.
+3. Se quiser, apague o usuário antigo em **Authentication → Users**.
 
-A chave *publishable* foi feita para ficar no código do site. Quem protege os dados é o login, junto com as regras criadas pelo `supabase.sql`. **Nunca** coloque no `config.js` uma chave secreta (`sb_secret_...` ou `service_role`).
+Para passar também o site, transfira este repositório em **Settings → General → Transfer ownership** no GitHub, e o projeto Supabase convidando a pessoa para a organização.
 
-## O que dá para fazer
+## Instalar do zero em outro projeto Supabase
 
-- Ver o total de cada loja nas estufas do topo (clique numa estufa para filtrar a loja).
-- Buscar por nome popular ou científico, filtrar por categoria e por "só o que repor".
-- Ajustar quantidades com − e + (escolha uma loja) ou pelo painel de cada planta.
-- Transferir plantas entre lojas, definir o estoque mínimo e o preço.
-- Cadastrar plantas novas e excluir as que você cadastrou.
-- Desfazer a última alteração e copiar o estoque em CSV para colar numa planilha.
+1. Crie um projeto em [supabase.com](https://supabase.com) (região São Paulo).
+2. No **SQL Editor**, cole `supabase.sql`, troque `SEU-EMAIL@exemplo.com` pelo e-mail do administrador e clique em **Run**.
+3. Em **Authentication → Sign In / Providers**, desligue *Allow new users to sign up*.
+4. Em **Authentication → Users → Add user**, crie o login do administrador.
+5. Em **Project Settings → API Keys**, copie a chave **Publishable** (`sb_publishable_...`) e cole em `config.js`, junto com a URL do projeto.
+
+**Nunca** coloque no `config.js` uma chave secreta (`sb_secret_...` ou `service_role`).
 
 ## Arquivos
 
-- `index.html`: o sistema inteiro (visual, catálogo e lógica).
-- `config.js`: liga o modo compartilhado.
-- `supabase.sql`: estrutura do banco e estoque inicial.
+- `index.html`: o site (visual e lógica).
+- `dados.js`: catálogo das plantas e estoque de exemplo do modo local.
+- `config.js`: liga o site ao banco Supabase.
+- `supabase.sql`: estrutura do banco, regras de acesso e estoque inicial.

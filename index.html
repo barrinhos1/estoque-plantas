@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Estoque das lojas</title>
-<meta name="robots" content="noindex">
+<title>Horto Recanto da Fran — estoque</title>
+<meta name="description" content="Veja quais plantas o Horto Recanto da Fran tem em cada unidade: Inoã, Barroco e Carlos Marighella.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: caderno de viveiro — prático, vivo, sem enfeite de escritório
    IDEA: as lojas são estufas; cada planta da lista é uma etiqueta de canteiro espetada no vaso
-   PICTURE: quatro estufas de vidro cuja folhagem sobe conforme o estoque de cada loja
-   COLOUR+TYPE: verde-estufa profundo, terracota de vaso, verde-broto de destaque; Fraunces + Instrument Sans
+   PICTURE: três estufas de vidro cuja folhagem sobe conforme o estoque de cada unidade
+   COLOUR+TYPE: verde-estufa profundo e o laranja do Recanto (sol, vasos, botões, destaques); Fraunces + Instrument Sans
    LAYOUT: faixa verde com as estufas no topo, barra de filtros, a lista-etiqueta, depois categorias e movimentações */
-:root{color-scheme:light dark;--bg:light-dark(#fbfcf9,#0c1510);--card:light-dark(#fff,#132019);--ink:light-dark(#13241a,#e4eee7);--mute:light-dark(#5b6b61,#93a89a);--line:light-dark(#e0e7e1,#22342a);--g:light-dark(#163d2b,#0f2c1f);--g2:light-dark(#eaf3e3,#1a2e22);--terra:light-dark(#b9532c,#e2805a);--sprout:#c3e05a;--s1:#2f7d55;--s2:#c4612f;--s3:#c99a16;--s4:#3d7f9e;--low:light-dark(#b23a1f,#f08a6a)}
+:root{color-scheme:light dark;--bg:light-dark(#fbfcf9,#0c1510);--card:light-dark(#fff,#132019);--ink:light-dark(#13241a,#e4eee7);--mute:light-dark(#5b6b61,#93a89a);--line:light-dark(#e0e7e1,#22342a);--g:light-dark(#163d2b,#0f2c1f);--g2:light-dark(#eaf3e3,#1a2e22);--terra:light-dark(#c25210,#f39a4a);--onterra:light-dark(#fff,#1f1206);--or:#f08a2c;--sprout:#ffb15c;--s1:#2f7d55;--s2:#c99a16;--s3:#3d7f9e;--low:light-dark(#b23a1f,#f08a6a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
@@ -28,6 +28,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
+<script src="dados.js"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -36,21 +37,23 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 </defs></svg>
 
 <style>
-.hero{background:var(--g);color:#eef6ea}
+.hero{background:radial-gradient(ellipse 60% 80% at 92% -10%,rgba(240,138,44,.42),transparent 70%),var(--g);color:#eef6ea;border-top:6px solid var(--or)}
 .hero .top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 32px;margin-bottom:22px}
-.hero h1{font-size:clamp(32px,4.6vw,50px);color:#fff}
+.hero h1{font-size:clamp(32px,4.6vw,50px);color:#fff;display:flex;align-items:center;gap:14px}
+.mark{width:clamp(38px,4.4vw,54px);height:auto;flex:none}
 .hero p{margin:6px 0 0;color:#b9cfbf;max-width:58ch}
 .kpis{display:flex;flex-wrap:wrap;gap:8px 28px}
 .kpi b{display:block;font:650 26px/1.1 Fraunces,serif;color:#fff;font-variant-numeric:tabular-nums}
 .kpi span{font-size:13px;color:#a9c2b0}
 .kpi.warn b{color:#ffb08e}
-.houses{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1.6vw,20px)}
+.houses{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1.6vw,20px)}
 .house{all:unset;cursor:pointer;display:block;border-radius:14px;padding:10px 10px 12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);transition:background .2s,border-color .2s}
 .house:hover{background:rgba(255,255,255,.08)}
 .house[aria-pressed=true]{background:rgba(195,224,90,.12);border-color:var(--sprout)}
 .house:focus-visible{outline:3px solid var(--sprout)}
 .house svg{display:block;width:100%;height:auto;aspect-ratio:200/150}
-.house .lbl{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:6px}
+.house .lbl{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 8px;margin-top:6px}
+.house h3 .u{display:block;font:500 13px/1.2 "Instrument Sans",sans-serif;color:#a9c2b0}
 .house h3{font-size:clamp(18px,2vw,24px);color:#fff;display:flex;align-items:center;gap:8px}
 .house h3 i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
 .house .tot{font:650 clamp(20px,2.4vw,30px)/1 Fraunces,serif;color:#fff;font-variant-numeric:tabular-nums}
@@ -62,16 +65,15 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .login[hidden]{display:none}.login b{color:#fff;margin-right:6px}
 .login input{height:44px;border-radius:22px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.2);color:#fff;padding:0 16px;font-size:16px;flex:1 1 180px}
 .login input::placeholder{color:#a9c2b0}#lerr{color:#ffb08e;font-size:14px}
-@media(max-width:600px){.houses{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.houses{grid-template-columns:minmax(0,1fr)}.house{display:grid;grid-template-columns:40% minmax(0,1fr);column-gap:14px;align-items:center}.house svg{grid-row:span 2}.house .lbl{margin:0}}
 </style>
 <header class="band hero"><div class="wrap">
   <div class="top">
-    <div><h1>Estoque das lojas</h1><p>Quantas plantas cada loja tem agora, o que está faltando e o que circulou entre elas.</p></div>
+    <div><h1><svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="11" fill="#f08a2c"/><path d="M24 4v6M24 38v6M4 24h6M38 24h6M9.9 9.9l4.2 4.2M33.9 33.9l4.2 4.2M9.9 38.1l4.2-4.2M33.9 14.1l4.2-4.2" stroke="#f08a2c" stroke-width="3" stroke-linecap="round"/><path d="M24 35C24 27 28.5 21.5 36 19.5C35 27.5 30.5 32.5 24 35Z" fill="#c3e05a"/></svg>Horto Recanto da Fran</h1><p>Veja quais plantas temos em cada unidade antes de sair de casa.</p></div>
     <div class="kpis" id="kpis"></div>
   </div>
   <div class="houses" id="houses"></div>
-  <div class="status"><span id="status" role="status">Carregando…</span> <button class="out" id="out" hidden>Sair</button></div>
-  <form class="login" id="login" hidden><b>Entrar na equipe</b><input id="lem" type="email" autocomplete="username" placeholder="E-mail" aria-label="E-mail" required><input id="lpw" type="password" autocomplete="current-password" placeholder="Senha" aria-label="Senha" required><button class="btn pri">Entrar</button><span id="lerr" role="alert"></span></form>
+  <div class="status"><span id="status" role="status">Carregando…</span></div>
 </div></header>
 
 <style>
@@ -82,7 +84,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .seg button{border:0;background:none;border-radius:18px;min-height:36px;padding:0 14px;font-weight:500}
 .seg button[aria-pressed=true]{background:var(--g);color:#fff}
 .btn{min-height:44px;border-radius:22px;border:1px solid var(--line);background:var(--card);padding:0 18px;font-weight:600}
-.btn.pri{background:var(--terra);border-color:var(--terra);color:#fff}
+.btn.pri{background:var(--terra);border-color:var(--terra);color:var(--onterra)}
 .btn:disabled{opacity:.45;cursor:default}
 .chk{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:500}
 .chk input{width:20px;height:20px;accent-color:var(--terra)}
@@ -97,10 +99,10 @@ select.sel{height:44px;border-radius:22px;border:1px solid var(--line);backgroun
   <input class="search" id="q" type="search" placeholder="Buscar por nome ou nome científico" aria-label="Buscar planta">
   <div class="seg" id="stores" role="group" aria-label="Loja"></div>
   <select class="sel" id="sort" aria-label="Ordenar"><option value="name">A–Z</option><option value="tot">Mais estoque</option><option value="low">Menos estoque</option><option value="cat">Categoria</option></select>
-  <label class="chk"><input type="checkbox" id="low"> Só o que repor</label>
-  <button class="btn" id="undo" disabled>Desfazer</button>
-  <button class="btn" id="csv">Copiar CSV</button>
-  <button class="btn pri" id="new">Nova planta</button>
+  <label class="chk"><input type="checkbox" id="low"> <span id="lowlbl">Só disponíveis</span></label>
+  <button class="btn" id="undo" disabled hidden>Desfazer</button>
+  <button class="btn" id="csv" hidden>Copiar CSV</button>
+  <button class="btn pri" id="new" hidden>Nova planta</button>
 </div><div class="wrap cats" id="cats" role="group" aria-label="Categoria"></div></nav>
 
 <style>
@@ -129,6 +131,7 @@ td.lowc{color:var(--low);font-weight:600}
 .step span{min-width:3ch;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
 .pill{display:inline-block;font-size:13px;font-weight:600;border-radius:12px;padding:2px 10px;white-space:nowrap}
 .pill.ok{background:var(--g2);color:var(--s1)}
+.pill.few{background:color-mix(in srgb,var(--or) 20%,transparent);color:var(--terra)}
 .pill.rp{background:color-mix(in srgb,var(--low) 14%,transparent);color:var(--low)}
 .empty{padding:40px 0;text-align:center;color:var(--mute)}
 th.on,td.on{background:color-mix(in srgb,var(--sprout) 14%,transparent)}
@@ -138,11 +141,12 @@ th.on,td.on{background:color-mix(in srgb,var(--sprout) 14%,transparent)}
   <div class="head"><h2 id="ltitle">Todas as plantas</h2><span class="note" id="lcount"></span></div>
   <table class="stack" id="tbl"><thead id="thead"></thead><tbody id="tbody"></tbody></table>
   <div class="empty" id="empty" hidden>Nenhuma planta com esses filtros.</div>
-  <p class="note">Catálogo com plantas comuns em hortos e lojas de plantas. Quantidades iniciais e preços são de exemplo — ajuste para os números reais de cada loja.</p>
+  <p class="note" id="samplenote" hidden>Catálogo com plantas comuns em hortos e lojas de plantas. Quantidades iniciais e preços são de exemplo — ajuste para os números reais de cada loja.</p>
 </div></main>
 
 <style>
 .more{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);border-top:1px solid var(--line)}
+.more[hidden]{display:none}
 .more h2{font-size:24px;margin-bottom:14px}
 .crow{display:grid;grid-template-columns:11em minmax(0,1fr) 4.5em;gap:10px;align-items:center;padding:5px 0;font-size:14px}
 .stackbar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--g2)}
@@ -156,7 +160,7 @@ th.on,td.on{background:color-mix(in srgb,var(--sprout) 14%,transparent)}
 .d.up{color:var(--s1)}.d.dn{color:var(--low)}
 @media(max-width:760px){.more{grid-template-columns:minmax(0,1fr)}.crow{grid-template-columns:8em minmax(0,1fr) 4em}}
 </style>
-<section class="band more"><div>
+<section class="band more" id="more" hidden><div>
   <h2>Por categoria</h2>
   <div class="legend" id="legend"></div>
   <div id="catbars"></div>
@@ -192,14 +196,27 @@ th.on,td.on{background:color-mix(in srgb,var(--sprout) 14%,transparent)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:22px;font-size:14px;z-index:30;max-width:90vw}
 .toast[hidden]{display:none}
 </style>
+<style>
+.foot{background:var(--g);color:#cfe0d4;padding-block:28px;border-bottom:6px solid var(--or)}
+.foot .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+.foot b{color:#fff;font:650 20px/1.2 Fraunces,Georgia,serif}
+.foot p{margin:4px 0 0;font-size:14px}
+.adm{background:none;border:1px solid rgba(255,255,255,.3);color:#eef6ea;border-radius:22px;min-height:44px;padding:0 18px;font-size:14px}
+#admstate{font-size:13px;margin-right:8px}
+</style>
+<footer class="band foot"><div class="wrap">
+  <div><b>Horto Recanto da Fran</b><p>Unidades Inoã, Barroco e Carlos Marighella</p></div>
+  <div><span id="admstate"></span><button class="adm" id="adm">Área do administrador</button></div>
+</div><div class="wrap"><form class="login" id="login" hidden><b>Entrar como administrador</b><input id="lem" type="email" autocomplete="username" placeholder="E-mail" aria-label="E-mail" required><input id="lpw" type="password" autocomplete="current-password" placeholder="Senha" aria-label="Senha" required><button class="btn pri">Entrar</button><span id="lerr" role="alert"></span></form></div></footer>
+
 <div class="veil" id="veil" hidden><aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-title"></aside></div>
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script>
 {
-const PLANTS=[["jiboia","Jiboia","Epipremnum aureum","fo",2,1,29.9],["costela-de-adao","Costela-de-adão","Monstera deliciosa","fo",2,1,89.9],["espada-sao-jorge","Espada-de-são-jorge","Dracaena trifasciata","fo",1,0,39.9],["espada-santa-barbara","Espada-de-santa-bárbara","Dracaena angolensis","fo",1,0,44.9],["zamioculca","Zamioculca","Zamioculcas zamiifolia","fo",2,0,59.9],["lirio-da-paz","Lírio-da-paz","Spathiphyllum wallisii","fo",2,2,39.9],["samambaia","Samambaia","Nephrolepis exaltata","fo",1,2,34.9],["filodendro-brasil","Filodendro brasil","Philodendron hederaceum 'Brasil'","fo",2,1,32.9],["pacova","Pacová","Philodendron martianum","fo",1,1,49.9],["guaimbe","Guaimbê","Thaumatophyllum bipinnatifidum","fo",1,1,69.9],["anturio","Antúrio","Anthurium andraeanum","fo",2,1,54.9],["maranta-pavao","Maranta pena-de-pavão","Goeppertia makoyana","fo",2,2,42.9],["calathea-zebrina","Calatéia zebrina","Goeppertia zebrina","fo",2,2,46.9],["calathea-triostar","Calatéia triostar","Stromanthe sanguinea 'Triostar'","fo",2,2,49.9],["ficus-lyrata","Ficus lyrata","Ficus lyrata","fo",1,1,129.9],["falsa-seringueira","Falsa-seringueira","Ficus elastica","fo",1,1,79.9],["ficus-benjamina","Ficus benjamina","Ficus benjamina","fo",1,1,64.9],["aglaonema","Aglaonema","Aglaonema commutatum","fo",2,1,44.9],["comigo-ninguem-pode","Comigo-ninguém-pode","Dieffenbachia seguine","fo",2,1,36.9],["peperomia","Peperômia","Peperomia obtusifolia","fo",2,0,24.9],["peperomia-melancia","Peperômia-melancia","Peperomia argyreia","fo",2,1,29.9],["pilea","Pílea","Pilea peperomioides","fo",2,1,34.9],["hera","Hera","Hedera helix","fo",1,1,22.9],["clorofito","Clorofito","Chlorophytum comosum","fo",1,1,19.9],["dracena-marginata","Dracena marginata","Dracaena marginata","fo",1,0,59.9],["pau-dagua","Pau-d'água","Dracaena fragrans","fo",2,1,74.9],["bambu-da-sorte","Bambu-da-sorte","Dracaena sanderiana","fo",2,2,27.9],["begonia-rex","Begônia-rex","Begonia rex","fo",2,1,32.9],["begonia-maculata","Begônia maculata","Begonia maculata","fo",2,1,39.9],["singonio","Singônio","Syngonium podophyllum","fo",2,1,24.9],["fitonia","Fitônia","Fittonia albivenis","fo",2,2,14.9],["lambari","Lambari","Tradescantia zebrina","fo",1,1,14.9],["coracao-roxo","Coração-roxo","Tradescantia pallida","fo",0,0,12.9],["asplenio","Asplênio","Asplenium nidus","fo",2,2,44.9],["avenca","Avenca","Adiantum raddianum","fo",2,2,24.9],["chifre-de-veado","Chifre-de-veado","Platycerium bifurcatum","fo",2,1,59.9],["alocasia-amazonica","Alocásia amazônica","Alocasia × amazonica","fo",2,1,54.9],["orelha-de-elefante","Orelha-de-elefante","Alocasia macrorrhizos","fo",1,2,64.9],["croton","Cróton","Codiaeum variegatum","fo",0,1,34.9],["hoya","Hoya","Hoya carnosa","fo",2,0,39.9],["ripsalis","Ripsális","Rhipsalis baccifera","fo",2,1,29.9],["cheflera","Cheflera","Schefflera arboricola","fo",1,1,49.9],["arvore-da-felicidade","Árvore-da-felicidade","Polyscias fruticosa","fo",1,1,59.9],["dinheiro-em-penca","Dinheiro-em-penca","Callisia repens","fo",1,1,14.9],["palmeira-rafis","Palmeira-ráfis","Rhapis excelsa","pa",1,1,119.9],["areca-bambu","Areca-bambu","Dypsis lutescens","pa",0,1,89.9],["camedorea","Camedórea","Chamaedorea elegans","pa",2,1,59.9],["palmeira-leque","Palmeira-leque","Licuala grandis","pa",1,1,149.9],["fenix","Fênix (tamareira-anã)","Phoenix roebelenii","pa",0,1,139.9],["palmeira-imperial","Palmeira-imperial","Roystonea oleracea","pa",0,1,189.9],["rabo-de-raposa","Palmeira rabo-de-raposa","Wodyetia bifurcata","pa",0,1,169.9],["cica","Cica","Cycas revoluta","pa",0,0,129.9],["orquidea-phalaenopsis","Orquídea phalaenopsis","Phalaenopsis spp.","fl",2,1,69.9],["orquidea-dendrobium","Orquídea dendrobium","Dendrobium nobile","fl",1,1,59.9],["orquidea-cattleya","Orquídea cattleya","Cattleya spp.","fl",1,1,79.9],["orquidea-chuva-de-ouro","Orquídea chuva-de-ouro","Oncidium spp.","fl",1,1,54.9],["violeta-africana","Violeta-africana","Saintpaulia ionantha","fl",2,1,16.9],["kalanchoe","Kalanchoe","Kalanchoe blossfeldiana","fl",0,0,19.9],["begonia-semperflorens","Begônia-de-canteiro","Begonia semperflorens","fl",1,1,9.9],["gerbera","Gérbera","Gerbera jamesonii","fl",0,1,24.9],["crisantemo","Crisântemo","Chrysanthemum morifolium","fl",0,1,22.9],["azaleia","Azaleia","Rhododendron simsii","fl",1,1,39.9],["rosa-miniatura","Rosa-miniatura","Rosa chinensis","fl",0,1,29.9],["roseira","Roseira","Rosa × hybrida","fl",0,1,49.9],["hortensia","Hortênsia","Hydrangea macrophylla","fl",1,2,44.9],["bromelia-guzmania","Bromélia guzmânia","Guzmania lingulata","fl",2,1,49.9],["bromelia-imperial","Bromélia-imperial","Alcantarea imperialis","fl",0,1,159.9],["bromelia-vriesea","Bromélia vriésea","Vriesea splendens","fl",2,1,44.9],["lirio","Lírio","Lilium spp.","fl",0,1,34.9],["amarilis","Amarílis","Hippeastrum hybridum","fl",0,1,29.9],["gardenia","Gardênia","Gardenia jasminoides","fl",1,1,49.9],["primavera","Primavera (buganvília)","Bougainvillea spectabilis","fl",0,0,59.9],["hibisco","Hibisco","Hibiscus rosa-sinensis","fl",0,1,39.9],["ixora","Ixora","Ixora coccinea","fl",0,1,34.9],["lavanda","Lavanda","Lavandula dentata","fl",0,0,24.9],["petunia","Petúnia","Petunia × hybrida","fl",0,1,6.9],["maria-sem-vergonha","Maria-sem-vergonha","Impatiens walleriana","fl",1,2,6.9],["tagetes","Tagetes","Tagetes erecta","fl",0,1,5.9],["amor-perfeito","Amor-perfeito","Viola × wittrockiana","fl",0,1,6.9],["boca-de-leao","Boca-de-leão","Antirrhinum majus","fl",0,1,7.9],["geranio","Gerânio","Pelargonium × hortorum","fl",0,0,19.9],["vinca","Vinca (boa-noite)","Catharanthus roseus","fl",0,0,6.9],["onze-horas","Onze-horas","Portulaca grandiflora","fl",0,0,5.9],["agapanto","Agapanto","Agapanthus africanus","fl",0,1,19.9],["moreia","Moreia","Dietes bicolor","fl",0,1,16.9],["estrelitzia","Estrelítzia (ave-do-paraíso)","Strelitzia reginae","fl",0,1,89.9],["heliconia","Helicônia","Heliconia rostrata","fl",1,2,59.9],["alpinia","Alpínia","Alpinia purpurata","fl",1,2,44.9],["jasmim-manga","Jasmim-manga","Plumeria rubra","fl",0,0,79.9],["manaca-de-cheiro","Manacá-de-cheiro","Brunfelsia uniflora","fl",0,1,49.9],["camelia","Camélia","Camellia japonica","fl",1,1,69.9],["flor-de-maio","Flor-de-maio","Schlumbergera truncata","fl",2,1,24.9],["lisianthus","Lisianthus","Eustoma grandiflorum","fl",0,1,19.9],["rosa-do-deserto","Rosa-do-deserto","Adenium obesum","fl",0,0,49.9],["coroa-de-cristo","Coroa-de-cristo","Euphorbia milii","fl",0,0,24.9],["clivia","Clívia","Clivia miniata","fl",2,1,49.9],["bico-de-papagaio","Bico-de-papagaio","Euphorbia pulcherrima","fl",1,1,34.9],["echeveria","Echevéria","Echeveria elegans","su",0,0,9.9],["planta-jade","Planta-jade","Crassula ovata","su",0,0,24.9],["babosa","Babosa","Aloe vera","su",0,0,19.9],["haworthia","Haworthia","Haworthiopsis attenuata","su",1,0,12.9],["colar-de-perolas","Colar-de-pérolas","Curio rowleyanus","su",1,0,24.9],["rabo-de-burro","Rabo-de-burro","Sedum morganianum","su",0,0,24.9],["planta-fantasma","Planta-fantasma","Graptopetalum paraguayense","su",0,0,9.9],["orelha-de-gato","Kalanchoe tomentosa","Kalanchoe tomentosa","su",0,0,12.9],["agave","Agave","Agave attenuata","su",0,0,49.9],["pata-de-elefante","Pata-de-elefante","Beaucarnea recurvata","su",0,0,89.9],["mandacaru","Mandacaru","Cereus jamacaru","su",0,0,39.9],["orelha-de-coelho","Cacto orelha-de-coelho","Opuntia microdasys","su",0,0,14.9],["mammillaria","Mammillaria","Mammillaria elongata","su",0,0,12.9],["cacto-bola","Cacto-bola","Echinocactus grusonii","su",0,0,29.9],["manjericao","Manjericão","Ocimum basilicum","er",0,2,7.9],["alecrim","Alecrim","Salvia rosmarinus","er",0,0,9.9],["hortela","Hortelã","Mentha spicata","er",1,2,7.9],["salsinha","Salsinha","Petroselinum crispum","er",0,2,5.9],["cebolinha","Cebolinha","Allium schoenoprasum","er",0,2,5.9],["tomilho","Tomilho","Thymus vulgaris","er",0,0,8.9],["oregano","Orégano","Origanum vulgare","er",0,0,8.9],["salvia","Sálvia","Salvia officinalis","er",0,0,9.9],["capim-limao","Capim-limão","Cymbopogon citratus","er",0,1,9.9],["boldo","Boldo","Plectranthus barbatus","er",0,1,9.9],["pimenta-dedo-de-moca","Pimenta dedo-de-moça","Capsicum baccatum","er",0,1,12.9],["tomate-cereja","Tomate-cereja","Solanum lycopersicum var. cerasiforme","er",0,2,9.9],["alface","Alface (muda)","Lactuca sativa","er",0,2,2.5],["rucula","Rúcula (muda)","Eruca vesicaria","er",0,2,2.5],["morango","Morango","Fragaria × ananassa","er",0,2,14.9],["limao-taiti","Limoeiro taiti","Citrus × latifolia","fr",0,1,59.9],["jabuticabeira","Jabuticabeira","Plinia cauliflora","fr",0,2,99.9],["pitangueira","Pitangueira","Eugenia uniflora","fr",0,1,49.9],["acerola","Aceroleira","Malpighia emarginata","fr",0,1,49.9],["amoreira","Amoreira","Morus nigra","fr",0,1,39.9],["goiabeira","Goiabeira","Psidium guajava","fr",0,1,44.9],["mangueira","Mangueira","Mangifera indica","fr",0,1,59.9],["bananeira","Bananeira nanica","Musa acuminata","fr",0,2,34.9],["mexerica","Mexeriqueira","Citrus reticulata","fr",0,1,59.9],["roma","Romãzeira","Punica granatum","fr",0,0,54.9],["maracuja","Maracujazeiro","Passiflora edulis","fr",0,1,19.9],["buxinho","Buxinho","Buxus sempervirens","ar",0,1,34.9],["murta","Murta","Murraya paniculata","ar",0,1,24.9],["pingo-de-ouro","Pingo-de-ouro","Duranta erecta 'Aurea'","ar",0,1,14.9],["tuia","Tuia","Platycladus orientalis","ar",0,1,49.9],["podocarpo","Podocarpo","Podocarpus macrophyllus","ar",0,1,59.9],["clusia","Clúsia","Clusia fluminensis","ar",0,0,44.9],["cordiline","Cordiline (dracena-vermelha)","Cordyline fruticosa","ar",1,1,29.9],["formio","Fórmio","Phormium tenax","ar",0,1,49.9],["ipe-amarelo","Ipê-amarelo (muda)","Handroanthus chrysotrichus","ar",0,1,49.9],["ipe-roxo","Ipê-roxo (muda)","Handroanthus impetiginosus","ar",0,1,49.9],["resede","Resedá","Lagerstroemia indica","ar",0,1,59.9],["pata-de-vaca","Pata-de-vaca (muda)","Bauhinia variegata","ar",0,1,39.9],["grama-esmeralda","Grama-esmeralda","Zoysia japonica","fc",0,1,12.9,"m²"],["grama-sao-carlos","Grama-são-carlos","Axonopus compressus","fc",1,1,11.9,"m²"],["grama-amendoim","Grama-amendoim","Arachis repens","fc",0,1,4.9],["grama-preta","Grama-preta","Ophiopogon japonicus","fc",1,1,4.9],["aspargo-pendente","Aspargo-pendente","Asparagus densiflorus 'Sprengeri'","fc",1,1,19.9],["liriope","Liríope","Liriope muscari","fc",1,1,6.9],["tumbergia-azul","Tumbérgia-azul","Thunbergia grandiflora","tr",0,1,34.9],["sapatinho-de-judia","Sapatinho-de-judia","Thunbergia mysorensis","tr",0,1,49.9],["alamanda","Alamanda","Allamanda cathartica","tr",0,1,29.9],["jasmim-dos-poetas","Jasmim-dos-poetas","Jasminum polyanthum","tr",0,1,34.9],["unha-de-gato","Unha-de-gato","Ficus pumila","tr",1,1,19.9],["lagrima-de-cristo","Lágrima-de-cristo","Clerodendrum thomsoniae","tr",1,1,29.9],["jasmim-estrela","Jasmim-estrela","Trachelospermum jasminoides","tr",0,1,34.9],["papiro","Papiro","Cyperus papyrus","es",0,2,29.9],["ninfeia","Ninfeia (lírio-d'água)","Nymphaea spp.","es",0,2,49.9],["dioneia","Dioneia (planta carnívora)","Dionaea muscipula","es",0,2,34.9],["sarracenia","Sarracênia","Sarracenia spp.","es",0,2,59.9]];
-const SEED={"jiboia":{"q":{"v":30,"b":27,"a":9,"i":5}},"costela-de-adao":{"q":{"v":3,"b":1,"a":9,"i":3}},"espada-sao-jorge":{"q":{"v":32,"b":21,"a":15,"i":20}},"espada-santa-barbara":{"q":{"v":35,"b":26,"a":10,"i":20}},"zamioculca":{"q":{"v":8,"b":15,"a":20,"i":4}},"lirio-da-paz":{"q":{"v":26,"b":2,"a":26,"i":10}},"samambaia":{"q":{"v":1,"b":28,"a":5,"i":5}},"filodendro-brasil":{"q":{"v":22,"b":15,"a":13,"i":8}},"pacova":{"q":{"v":31,"b":23,"a":18,"i":6}},"guaimbe":{"q":{"v":15,"b":24,"a":9,"i":21}},"anturio":{"q":{"v":6,"b":5,"a":14,"i":7}},"maranta-pavao":{"q":{"v":28,"b":14,"a":16,"i":17}},"calathea-zebrina":{"q":{"v":15,"b":27,"a":10,"i":12}},"calathea-triostar":{"q":{"v":20,"b":8,"a":5,"i":5}},"ficus-lyrata":{"q":{"v":11,"b":17,"a":14,"i":13}},"falsa-seringueira":{"q":{"v":26,"b":4,"a":6,"i":15}},"ficus-benjamina":{"q":{"v":35,"b":7,"a":8,"i":19}},"aglaonema":{"q":{"v":15,"b":28,"a":6,"i":9}},"comigo-ninguem-pode":{"q":{"v":25,"b":8,"a":8,"i":20}},"peperomia":{"q":{"v":5,"b":2,"a":26,"i":0}},"peperomia-melancia":{"q":{"v":8,"b":1,"a":7,"i":15}},"pilea":{"q":{"v":25,"b":17,"a":18,"i":18}},"hera":{"q":{"v":16,"b":25,"a":15,"i":13}},"clorofito":{"q":{"v":0,"b":22,"a":19,"i":4}},"dracena-marginata":{"q":{"v":6,"b":5,"a":5,"i":8}},"pau-dagua":{"q":{"v":12,"b":27,"a":19,"i":8}},"bambu-da-sorte":{"q":{"v":36,"b":3,"a":13,"i":13}},"begonia-rex":{"q":{"v":6,"b":3,"a":23,"i":5}},"begonia-maculata":{"q":{"v":12,"b":8,"a":10,"i":4}},"singonio":{"q":{"v":0,"b":6,"a":9,"i":13}},"fitonia":{"q":{"v":20,"b":9,"a":14,"i":20}},"lambari":{"q":{"v":16,"b":27,"a":18,"i":13}},"coracao-roxo":{"q":{"v":16,"b":5,"a":2,"i":3}},"asplenio":{"q":{"v":25,"b":20,"a":1,"i":4}},"avenca":{"q":{"v":31,"b":16,"a":19,"i":0}},"chifre-de-veado":{"q":{"v":21,"b":22,"a":10,"i":18}},"alocasia-amazonica":{"q":{"v":15,"b":25,"a":15,"i":20}},"orelha-de-elefante":{"q":{"v":5,"b":22,"a":5,"i":14}},"croton":{"q":{"v":19,"b":11,"a":8,"i":15}},"hoya":{"q":{"v":29,"b":29,"a":3,"i":15}},"ripsalis":{"q":{"v":31,"b":8,"a":6,"i":6}},"cheflera":{"q":{"v":29,"b":14,"a":20,"i":14}},"arvore-da-felicidade":{"q":{"v":3,"b":30,"a":3,"i":6}},"dinheiro-em-penca":{"q":{"v":15,"b":18,"a":14,"i":1}},"palmeira-rafis":{"q":{"v":2,"b":10,"a":6,"i":4}},"areca-bambu":{"q":{"v":1,"b":4,"a":9,"i":6}},"camedorea":{"q":{"v":9,"b":12,"a":3,"i":2}},"palmeira-leque":{"q":{"v":1,"b":6,"a":6,"i":8}},"fenix":{"q":{"v":6,"b":12,"a":1,"i":3}},"palmeira-imperial":{"q":{"v":10,"b":4,"a":9,"i":4}},"rabo-de-raposa":{"q":{"v":2,"b":5,"a":8,"i":6}},"cica":{"q":{"v":1,"b":5,"a":3,"i":4}},"orquidea-phalaenopsis":{"q":{"v":31,"b":37,"a":14,"i":1}},"orquidea-dendrobium":{"q":{"v":35,"b":26,"a":10,"i":17}},"orquidea-cattleya":{"q":{"v":39,"b":23,"a":14,"i":20}},"orquidea-chuva-de-ouro":{"q":{"v":20,"b":24,"a":4,"i":13}},"violeta-africana":{"q":{"v":31,"b":33,"a":31,"i":10}},"kalanchoe":{"q":{"v":29,"b":1,"a":20,"i":12}},"begonia-semperflorens":{"q":{"v":25,"b":75,"a":20,"i":27}},"gerbera":{"q":{"v":36,"b":20,"a":4,"i":8}},"crisantemo":{"q":{"v":24,"b":38,"a":34,"i":8}},"azaleia":{"q":{"v":42,"b":40,"a":28,"i":26}},"rosa-miniatura":{"q":{"v":50,"b":15,"a":30,"i":14}},"roseira":{"q":{"v":28,"b":38,"a":17,"i":6}},"hortensia":{"q":{"v":25,"b":25,"a":8,"i":13}},"bromelia-guzmania":{"q":{"v":18,"b":9,"a":22,"i":3}},"bromelia-imperial":{"q":{"v":36,"b":6,"a":25,"i":19}},"bromelia-vriesea":{"q":{"v":36,"b":31,"a":33,"i":13}},"lirio":{"q":{"v":28,"b":6,"a":26,"i":24}},"amarilis":{"q":{"v":3,"b":3,"a":11,"i":3}},"gardenia":{"q":{"v":31,"b":25,"a":25,"i":22}},"primavera":{"q":{"v":12,"b":2,"a":16,"i":5}},"hibisco":{"q":{"v":25,"b":6,"a":17,"i":8}},"ixora":{"q":{"v":22,"b":21,"a":13,"i":8}},"lavanda":{"q":{"v":19,"b":11,"a":20,"i":20}},"petunia":{"q":{"v":1,"b":28,"a":45,"i":21}},"maria-sem-vergonha":{"q":{"v":25,"b":69,"a":20,"i":3}},"tagetes":{"q":{"v":96,"b":61,"a":62,"i":49}},"amor-perfeito":{"q":{"v":61,"b":76,"a":42,"i":32}},"boca-de-leao":{"q":{"v":32,"b":72,"a":63,"i":44}},"geranio":{"q":{"v":45,"b":16,"a":23,"i":18}},"vinca":{"q":{"v":62,"b":3,"a":65,"i":31}},"onze-horas":{"q":{"v":96,"b":1,"a":56,"i":38}},"agapanto":{"q":{"v":35,"b":38,"a":34,"i":24}},"moreia":{"q":{"v":26,"b":17,"a":33,"i":11}},"estrelitzia":{"q":{"v":44,"b":38,"a":9,"i":16}},"heliconia":{"q":{"v":20,"b":39,"a":6,"i":28}},"alpinia":{"q":{"v":16,"b":36,"a":4,"i":24}},"jasmim-manga":{"q":{"v":32,"b":8,"a":30,"i":6}},"manaca-de-cheiro":{"q":{"v":11,"b":8,"a":1,"i":8}},"camelia":{"q":{"v":39,"b":19,"a":25,"i":23}},"flor-de-maio":{"q":{"v":40,"b":8,"a":9,"i":13}},"lisianthus":{"q":{"v":26,"b":15,"a":0,"i":22}},"rosa-do-deserto":{"q":{"v":44,"b":19,"a":20,"i":1}},"coroa-de-cristo":{"q":{"v":26,"b":17,"a":33,"i":10}},"clivia":{"q":{"v":1,"b":24,"a":20,"i":24}},"bico-de-papagaio":{"q":{"v":69,"b":62,"a":0,"i":40}},"echeveria":{"q":{"v":55,"b":11,"a":36,"i":5}},"planta-jade":{"q":{"v":29,"b":17,"a":29,"i":12}},"babosa":{"q":{"v":41,"b":37,"a":31,"i":19}},"haworthia":{"q":{"v":15,"b":27,"a":31,"i":22}},"colar-de-perolas":{"q":{"v":0,"b":26,"a":11,"i":22}},"rabo-de-burro":{"q":{"v":8,"b":40,"a":8,"i":20}},"planta-fantasma":{"q":{"v":46,"b":9,"a":35,"i":17}},"orelha-de-gato":{"q":{"v":46,"b":44,"a":14,"i":4}},"agave":{"q":{"v":14,"b":13,"a":11,"i":10}},"pata-de-elefante":{"q":{"v":30,"b":23,"a":31,"i":15}},"mandacaru":{"q":{"v":19,"b":44,"a":12,"i":16}},"orelha-de-coelho":{"q":{"v":40,"b":38,"a":5,"i":18}},"mammillaria":{"q":{"v":54,"b":37,"a":29,"i":20}},"cacto-bola":{"q":{"v":50,"b":26,"a":18,"i":14}},"manjericao":{"q":{"v":3,"b":66,"a":31,"i":15}},"alecrim":{"q":{"v":75,"b":3,"a":16,"i":49}},"hortela":{"q":{"v":2,"b":61,"a":58,"i":42}},"salsinha":{"q":{"v":108,"b":58,"a":68,"i":15}},"cebolinha":{"q":{"v":60,"b":54,"a":25,"i":21}},"tomilho":{"q":{"v":38,"b":56,"a":20,"i":18}},"oregano":{"q":{"v":81,"b":49,"a":76,"i":29}},"salvia":{"q":{"v":35,"b":66,"a":41,"i":25}},"capim-limao":{"q":{"v":62,"b":19,"a":65,"i":61}},"boldo":{"q":{"v":92,"b":56,"a":61,"i":53}},"pimenta-dedo-de-moca":{"q":{"v":25,"b":38,"a":27,"i":31}},"tomate-cereja":{"q":{"v":3,"b":0,"a":69,"i":38}},"alface":{"q":{"v":59,"b":63,"a":36,"i":24}},"rucula":{"q":{"v":29,"b":2,"a":2,"i":41}},"morango":{"q":{"v":24,"b":42,"a":26,"i":18}},"limao-taiti":{"q":{"v":6,"b":8,"a":4,"i":4}},"jabuticabeira":{"q":{"v":10,"b":3,"a":3,"i":8}},"pitangueira":{"q":{"v":9,"b":13,"a":2,"i":1}},"acerola":{"q":{"v":2,"b":11,"a":4,"i":10}},"amoreira":{"q":{"v":8,"b":4,"a":8,"i":6}},"goiabeira":{"q":{"v":12,"b":2,"a":7,"i":4}},"mangueira":{"q":{"v":2,"b":1,"a":7,"i":3}},"bananeira":{"q":{"v":4,"b":6,"a":10,"i":6}},"mexerica":{"q":{"v":15,"b":7,"a":12,"i":5}},"roma":{"q":{"v":2,"b":4,"a":3,"i":1}},"maracuja":{"q":{"v":8,"b":11,"a":6,"i":1}},"buxinho":{"q":{"v":36,"b":24,"a":20,"i":2}},"murta":{"q":{"v":12,"b":28,"a":4,"i":14}},"pingo-de-ouro":{"q":{"v":11,"b":10,"a":6,"i":1}},"tuia":{"q":{"v":9,"b":28,"a":20,"i":1}},"podocarpo":{"q":{"v":26,"b":8,"a":6,"i":13}},"clusia":{"q":{"v":6,"b":27,"a":18,"i":13}},"cordiline":{"q":{"v":2,"b":17,"a":3,"i":21}},"formio":{"q":{"v":30,"b":25,"a":4,"i":9}},"ipe-amarelo":{"q":{"v":6,"b":22,"a":17,"i":10}},"ipe-roxo":{"q":{"v":24,"b":19,"a":5,"i":4}},"resede":{"q":{"v":29,"b":20,"a":8,"i":7}},"pata-de-vaca":{"q":{"v":36,"b":16,"a":11,"i":17}},"grama-esmeralda":{"q":{"v":36,"b":0,"a":18,"i":40}},"grama-sao-carlos":{"q":{"v":2,"b":25,"a":54,"i":11}},"grama-amendoim":{"q":{"v":108,"b":23,"a":31,"i":50}},"grama-preta":{"q":{"v":29,"b":81,"a":38,"i":45}},"aspargo-pendente":{"q":{"v":111,"b":2,"a":11,"i":34}},"liriope":{"q":{"v":1,"b":82,"a":15,"i":1}},"tumbergia-azul":{"q":{"v":10,"b":7,"a":5,"i":10}},"sapatinho-de-judia":{"q":{"v":0,"b":4,"a":0,"i":4}},"alamanda":{"q":{"v":10,"b":9,"a":4,"i":2}},"jasmim-dos-poetas":{"q":{"v":4,"b":12,"a":8,"i":1}},"unha-de-gato":{"q":{"v":1,"b":6,"a":12,"i":4}},"lagrima-de-cristo":{"q":{"v":3,"b":4,"a":8,"i":7}},"jasmim-estrela":{"q":{"v":15,"b":3,"a":0,"i":6}},"papiro":{"q":{"v":6,"b":9,"a":8,"i":1}},"ninfeia":{"q":{"v":6,"b":9,"a":0,"i":2}},"dioneia":{"q":{"v":8,"b":6,"a":4,"i":0}},"sarracenia":{"q":{"v":10,"b":5,"a":8,"i":2}}};
-const S=[{k:'v',n:'Vivendas',c:'var(--s1)'},{k:'b',n:'Barroco',c:'var(--s2)'},{k:'a',n:'Alcino',c:'var(--s3)'},{k:'i',n:'Inoã',c:'var(--s4)'}];
+const PLANTS=window.PLANTS||[];
+const SEED=window.SEED||{};
+const S=[{k:'i',n:'Inoã',c:'var(--s1)'},{k:'b',n:'Barroco',c:'var(--s2)'},{k:'m',n:'Carlos Marighella',c:'var(--s3)'}];
 const SN=Object.fromEntries(S.map(s=>[s.k,s.n]));
 const CATS={fo:['Folhagens','#2f8a57'],pa:['Palmeiras','#5d8f2e'],fl:['Flores','#d4567a'],su:['Suculentas e cactos','#7fa88f'],er:['Ervas e hortas','#8bb83a'],fr:['Frutíferas','#e08a2a'],ar:['Arbustos e árvores','#3c6e47'],fc:['Forrações e gramas','#a3b844'],tr:['Trepadeiras','#8e5fb5'],es:['Especiais','#3d8fa8']};
 const LT=['Sol pleno','Meia-sombra','Luz indireta'],WT=['Pouca água','Rega moderada','Rega frequente'];
@@ -208,7 +225,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const int=v=>Math.round(v).toLocaleString('pt-BR');
-let stock={},movs=[],ready=false,ro=false;
+let stock={},movs=[],ready=false,ro=true;
 const dirty=new Map(),busy=new Set(),timers={},undo=[];
 const st={store:'all',cat:'all',q:'',low:false,sort:'name'};
 
@@ -221,6 +238,7 @@ function all(){
     return{...p,p:price,q,min,tot:S.reduce((t,s)=>t+q[s.k],0)}});
 }
 const isLow=(p,k)=>k==='all'?S.some(s=>p.q[s.k]<p.min):p.q[k]<p.min;
+function pill(p,k,low){if(!ro)return low?'<span class="pill rp">Repor</span>':'<span class="pill ok">Ok</span>';const v=k==='all'?p.tot:p.q[k];return v<=0?'<span class="pill rp">Esgotado</span>':v<=3?'<span class="pill few">Últimas unidades</span>':'<span class="pill ok">Disponível</span>'}
 
 /* ---------- estufas ---------- */
 function rnd(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -229,11 +247,12 @@ function house(k,fill,idx){
   const n=Math.round(8+fill*46);
   for(let j=0;j<n;j++){const x=28+r()*144,h=(.35+fill*1.6)*(.55+r()*.6),rot=-55+r()*110,g=greens[Math.floor(r()*greens.length)];
     leaves+=`<use href="#${r()<.7?'leaf':'frond'}" transform="translate(${x.toFixed(1)} 132) rotate(${rot.toFixed(0)}) scale(${(h*1.4).toFixed(2)})" fill="${g}"/>`}
-  let pots='';for(let x=30;x<170;x+=20)pots+=`<path d="M${x} 132h14l-2 10h-10z" fill="#b9532c"/>`;
+  let pots='';for(let x=30;x<170;x+=20)pots+=`<path d="M${x} 132h14l-2 10h-10z" fill="#e0752a"/>`;
   let panes='';for(let x=40;x<=160;x+=20){const y=x<100?64-(x-20)*44/80:20+(x-100)*44/80;panes+=`<line x1="${x}" y1="${y.toFixed(1)}" x2="${x}" y2="142"/>`}
   return`<svg viewBox="0 0 200 150" role="img" aria-label="Estufa ${esc(SN[k])}">
   <defs><clipPath id="cl${idx}"><path d="M20 142V64L100 20 180 64V142Z"/></clipPath><linearGradient id="gl${idx}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".6" stop-color="#fff" stop-opacity=".04"/></linearGradient></defs>
   <ellipse cx="100" cy="145" rx="92" ry="5" fill="#000" opacity=".25"/>
+  <circle cx="170" cy="26" r="14" fill="#f08a2c" opacity=".9"/>
   <path d="M20 142V64L100 20 180 64V142Z" fill="url(#gl${idx})"/>
   <g clip-path="url(#cl${idx})">${leaves}${pots}</g>
   <g stroke="#e9f3e2" stroke-opacity=".35" stroke-width="1">${panes}<line x1="20" y1="100" x2="180" y2="100"/></g>
@@ -244,18 +263,18 @@ function house(k,fill,idx){
 let lastHouse='';
 function renderTop(list){
   const tots=S.map(s=>list.reduce((t,p)=>t+p.q[s.k],0)),max=Math.max(1,...tots);
-  const lows=S.map(s=>list.filter(p=>p.q[s.k]<p.min).length);
-  const key=tots.join()+lows.join()+st.store;
+  const lows=S.map(s=>list.filter(p=>p.q[s.k]<p.min).length),avail=S.map(s=>list.filter(p=>p.q[s.k]>0).length);
+  const key=tots.join()+lows.join()+st.store+ro;
   if(key!==lastHouse){lastHouse=key;
     $('houses').innerHTML=S.map((s,i)=>`<button class="house" data-store="${s.k}" aria-pressed="${st.store===s.k}" style="--c:${s.c}">
       ${house(s.k,ready?tots[i]/max:.15,i+1)}
-      <div class="lbl"><h3><i></i>${s.n}</h3><span class="tot">${ready?int(tots[i]):'–'}</span></div>
-      <small class="${lows[i]&&ready?'lw':''}">${ready?(lows[i]?lows[i]+' itens a repor':'Nada a repor'):'carregando'}</small></button>`).join('')}
+      <div class="lbl"><h3><i></i><span><span class="u">Unidade</span>${s.n}</span></h3><span class="tot">${ready?int(tots[i]):'–'}</span></div>
+      <small class="${lows[i]&&ready&&!ro?'lw':''}">${ready?(ro?avail[i]+' espécies disponíveis':(lows[i]?lows[i]+' itens a repor':'Nada a repor')):'carregando'}</small></button>`).join('')}
   const total=tots.reduce((a,b)=>a+b,0),species=list.filter(p=>p.tot>0).length,val=list.reduce((t,p)=>t+p.tot*p.p,0),rep=lows.reduce((a,b)=>a+b,0);
-  $('kpis').innerHTML=ready?`<div class="kpi"><b>${int(total)}</b><span>plantas nas 4 lojas</span></div>
-    <div class="kpi"><b>${species}<small style="font-size:16px;color:#a9c2b0"> / ${list.length}</small></b><span>espécies com estoque</span></div>
+  $('kpis').innerHTML=ready?`<div class="kpi"><b>${int(total)}</b><span>plantas nas 3 unidades</span></div>
+    <div class="kpi"><b>${species}<small style="font-size:16px;color:#a9c2b0"> / ${list.length}</small></b><span>espécies disponíveis</span></div>`+(ro?'':`
     <div class="kpi warn"><b>${rep}</b><span>reposições pendentes</span></div>
-    <div class="kpi"><b>${brl(val).replace(/,\d\d$/,'')}</b><span>valor em estoque</span></div>`:'';
+    <div class="kpi"><b>${brl(val).replace(/,\d\d$/,'')}</b><span>valor em estoque</span></div>`):'';
 }
 
 /* ---------- filtros ---------- */
@@ -273,25 +292,28 @@ const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 function render(){
   const list=all();renderTop(list);
   const k=st.store,q=norm(st.q.trim());
-  let rows=list.filter(p=>(st.cat==='all'||p.c===st.cat)&&(!q||norm(p.n+' '+p.sci).includes(q))&&(!st.low||isLow(p,k)));
+  let rows=list.filter(p=>(st.cat==='all'||p.c===st.cat)&&(!q||norm(p.n+' '+p.sci).includes(q))&&(!st.low||(ro?(k==='all'?p.tot>0:p.q[k]>0):isLow(p,k))));
   const qty=p=>k==='all'?p.tot:p.q[k];
   const by={name:(a,b)=>a.n.localeCompare(b.n,'pt'),tot:(a,b)=>qty(b)-qty(a)||a.n.localeCompare(b.n,'pt'),low:(a,b)=>qty(a)-qty(b)||a.n.localeCompare(b.n,'pt'),cat:(a,b)=>a.c.localeCompare(b.c)||a.n.localeCompare(b.n,'pt')}[st.sort];
   rows.sort(by);
-  $('ltitle').textContent=k==='all'?'Todas as plantas':'Loja '+SN[k];
+  $('ltitle').textContent=k==='all'?'Todas as plantas':'Unidade '+SN[k];
   $('lcount').textContent=`${rows.length} de ${list.length} plantas`+(k==='all'?'':` · ${int(rows.reduce((t,p)=>t+p.q[k],0))} unidades`);
-  $('thead').innerHTML=`<tr><th>Planta</th><th>Categoria</th>${S.map(s=>`<th class="num${k===s.k?' on':''}">${s.n}</th>`).join('')}<th class="num">Total</th><th>Situação</th></tr>`;
+  $('thead').innerHTML=`<tr><th>Planta</th><th>Categoria</th>${S.map(s=>`<th class="num${k===s.k?' on':''}">${s.n}</th>`).join('')}<th class="num">Total</th><th class="num">Preço</th><th>Situação</th></tr>`;
   $('tbody').innerHTML=rows.map(p=>{
     const low=isLow(p,k);
     return`<tr><td class="first"><button class="tag" data-open="${esc(p.id)}" style="--c:${CATS[p.c][1]}"><span class="stake"></span><span><b>${esc(p.n)}</b><em>${esc(p.sci)}</em></span></button></td>
     <td class="cat">${CATS[p.c][0]}</td>
-    ${S.map(s=>{const v=p.q[s.k],cls=(v===0?'zero ':v<p.min?'lowc ':'')+(k===s.k?'on':'');
+    ${S.map(s=>{const v=p.q[s.k],cls=(v===0?'zero ':!ro&&v<p.min?'lowc ':'')+(k===s.k?'on':'');
       return k===s.k&&ready&&!ro?`<td class="num ${cls}"><span class="step"><button data-adj="${esc(p.id)}" data-s="${s.k}" data-d="-1" aria-label="Tirar 1 de ${esc(p.n)}">−</button><span>${v}</span><button data-adj="${esc(p.id)}" data-s="${s.k}" data-d="1" aria-label="Somar 1 a ${esc(p.n)}">+</button></span></td>`
       :`<td class="num ${cls}">${ready?v:'–'}</td>`}).join('')}
     <td class="num"><b>${ready?int(p.tot):'–'}</b>${p.u==='m²'?' m²':''}</td>
-    <td>${ready?(low?'<span class="pill rp">Repor</span>':'<span class="pill ok">Ok</span>'):''}</td></tr>`}).join('');
+    <td class="num">${brl(p.p)}</td>
+    <td>${ready?pill(p,k,low):''}</td></tr>`}).join('');
   $('empty').hidden=rows.length>0;
   renderCats(list);
   $('undo').disabled=!undo.length||ro;
+  for(const id of ['undo','csv','new'])$(id).hidden=ro;
+  $('more').hidden=ro;$('samplenote').hidden=ro;$('lowlbl').textContent=ro?'Só disponíveis':'Só o que repor';
   for(const id of ['new'])$(id).disabled=!ready||ro;
   if(openId)renderSheet();
 }
@@ -356,7 +378,7 @@ $('csv').addEventListener('click',async()=>{
   try{await navigator.clipboard.writeText(rows);toast('CSV copiado — cole numa planilha.')}catch{toast('O navegador bloqueou a cópia.')}});
 
 /* ---------- painel da planta ---------- */
-let openId=null,lastFocus=null;const trf={f:'v',t:'b',n:1};
+let openId=null,lastFocus=null;const trf={f:'i',t:'b',n:1};
 function openPlant(id){openId=id;lastFocus=document.activeElement;$('veil').hidden=false;renderSheet();$('sheet').querySelector('.x')?.focus()}
 function closeSheet(){openId=null;$('veil').hidden=true;$('sheet').innerHTML='';lastFocus?.focus?.()}
 $('veil').addEventListener('click',e=>{if(e.target===$('veil'))closeSheet()});
@@ -365,9 +387,15 @@ function renderSheet(){
   const sh=$('sheet');
   if(openId==='__new'){if(sh.dataset.v==='new')return;sh.dataset.v='new';sh.innerHTML=newForm();return}
   const p=all().find(x=>x.id===openId);if(!p){closeSheet();return}
+  if(ro){sh.dataset.v=p.id;sh.innerHTML=`<header><div><h2 id="sh-title">${esc(p.n)}</h2></div><button class="x" data-k="x" aria-label="Fechar">×</button></header>
+  <p class="sci">${esc(p.sci)}</p>
+  <div class="facts"><span>${CATS[p.c][0]}</span><span>${LT[p.l]}</span><span>${WT[p.w]}</span><span>${brl(p.p)} / ${p.u}</span></div>
+  <h3>Onde encontrar</h3>
+  ${S.map(s=>{const v=p.q[s.k];return`<div class="srow" style="--c:${s.c}"><b><i></i><span>Unidade ${s.n}</span></b><span class="num">${v>0?`<strong>${int(v)}</strong> ${p.u==='m²'?'m²':(v===1?'unidade':'unidades')}`:'<span class="pill rp">Esgotado</span>'}</span></div>`}).join('')}
+  <p class="note" style="margin-top:14px">Estoque atualizado pela equipe do horto.</p>`;return}
   const act=document.activeElement,focusKey=act&&sh.contains(act)?act.dataset.k:null;
   if(act&&sh.contains(act)&&act.tagName==='INPUT'&&sh.dataset.v===p.id)return;
-  if(sh.dataset.v!==p.id){trf.f='v';trf.t='b';trf.n=1}
+  if(sh.dataset.v!==p.id){trf.f='i';trf.t='b';trf.n=1}
   sh.dataset.v=p.id;
   const dis=!ready||ro?'disabled':'';
   const pm=movs.filter(m=>m.id===p.id).slice(0,6);
@@ -398,7 +426,7 @@ $('sheet').addEventListener('change',e=>{const t=e.target;if(!openId||openId==='
   else if(t.dataset.f){const v=Math.max(0,+t.value||0);setField(openId,t.dataset.f,t.dataset.f==='min'?Math.floor(v):Math.round(v*100)/100)}});
 
 function newForm(){return`<header><h2 id="sh-title">Nova planta</h2><button class="x" aria-label="Fechar">×</button></header>
-  <p class="sci">Entra no catálogo das quatro lojas.</p>
+  <p class="sci">Entra no catálogo das três unidades.</p>
   <div class="form"><label class="full">Nome popular<input id="nn" required maxlength="60"></label><label class="full">Nome científico<input id="ns" maxlength="80"></label>
   <label>Categoria<select id="nc">${Object.entries(CATS).map(([k,[n]])=>`<option value="${k}">${n}</option>`).join('')}</select></label>
   <label>Preço (R$)<input id="np" type="number" min="0" step="0.1" value="0"></label>
@@ -424,13 +452,14 @@ const CFG=window.ESTOQUE_CONFIG||{};
 const SUPA=!!(CFG.supabaseUrl&&CFG.supabaseAnonKey);
 let store=null;
 function localStore(){
+  ro=false;$('adm').hidden=true;
   const KEY='estoque-plantas-v1',MK='estoque-plantas-movs-v1';
   const read=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch{return d}};
   const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{toast('O navegador não deixou salvar os dados.')}};
   let s=read(KEY,null);if(!s){s=JSON.parse(JSON.stringify(SEED));write(KEY,s)}
   stock=s;movs=read(MK,[]).slice(0,40);ready=true;
   addEventListener('storage',e=>{if(e.key===KEY){stock=read(KEY,{});render()}if(e.key===MK){movs=read(MK,[]).slice(0,40);renderMovs()}});
-  say('Modo local: os dados ficam salvos só neste navegador. Para as quatro lojas compartilharem o mesmo estoque, configure o Supabase (veja o README).');
+  say('Modo local de teste: os dados ficam salvos só neste navegador. Para os clientes verem o estoque, configure o Supabase (veja o README).');
   render();renderMovs();
   return{
     async save(id,doc){const a=read(KEY,{});a[id]=doc;write(KEY,a);stock={...stock,[id]:doc}},
@@ -440,25 +469,23 @@ function localStore(){
 }
 async function supaStore(){
   if(!window.supabase)throw new Error('a biblioteca do Supabase não carregou');
-  say('Conectando ao banco…');
   const sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey);
   const {data:{session}}=await sb.auth.getSession();
-  if(!session){
-    $('login').hidden=false;say('Entre com o e-mail e a senha cadastrados para a equipe.');
-    $('login').addEventListener('submit',async e=>{e.preventDefault();$('lerr').textContent='';
-      const r=await sb.auth.signInWithPassword({email:$('lem').value.trim(),password:$('lpw').value});
-      if(r.error)$('lerr').textContent='E-mail ou senha incorretos.';else location.reload()});
-    return null;
-  }
-  $('out').hidden=false;$('out').addEventListener('click',async()=>{await sb.auth.signOut();location.reload()});
-  const st=await sb.from('stock').select('id,data');if(st.error)throw st.error;
-  const m={};for(const r of st.data)m[r.id]=r.data;stock=m;
-  const mv=await sb.from('movs').select('data').order('id',{ascending:false}).limit(40);if(!mv.error)movs=mv.data.map(r=>r.data);
-  ready=true;render();renderMovs();say('Conectado.');
-  sb.channel('estoque')
-    .on('postgres_changes',{event:'*',schema:'public',table:'stock'},p=>{if(p.eventType==='DELETE'){const n={...stock};delete n[p.old.id];stock=n}else stock={...stock,[p.new.id]:p.new.data};render()})
-    .on('postgres_changes',{event:'INSERT',schema:'public',table:'movs'},p=>{movs=[p.new.data,...movs].slice(0,40);renderMovs();if(openId&&openId!=='__new')renderSheet()})
-    .subscribe(x=>{if(x==='SUBSCRIBED')say('Sincronizado — alterações de qualquer loja aparecem aqui ao vivo.');else if(x==='CHANNEL_ERROR'||x==='TIMED_OUT')say('Sem atualização ao vivo agora. Recarregue a página para ver os números mais recentes.')});
+  if(session){const r=await sb.rpc('is_admin');ro=!(r&&!r.error&&r.data===true)}else ro=true;
+  $('adm').textContent=session?'Sair':'Área do administrador';
+  $('admstate').textContent=session?(ro?'Este login não tem permissão para editar.':'Você está editando como administrador.'):'';
+  $('adm').addEventListener('click',async()=>{if(session){await sb.auth.signOut();location.reload()}else{$('login').hidden=!$('login').hidden;if(!$('login').hidden)$('lem').focus()}});
+  $('login').addEventListener('submit',async e=>{e.preventDefault();$('lerr').textContent='';
+    const r=await sb.auth.signInWithPassword({email:$('lem').value.trim(),password:$('lpw').value});
+    if(r.error)$('lerr').textContent='E-mail ou senha incorretos.';else location.reload()});
+  const res=await sb.from('stock').select('id,data');if(res.error)throw res.error;
+  const m={};for(const r of res.data)m[r.id]=r.data;stock=m;
+  if(!ro){const mv=await sb.from('movs').select('data').order('id',{ascending:false}).limit(40);if(!mv.error)movs=mv.data.map(r=>r.data)}
+  ready=true;render();renderMovs();
+  say(ro?'Estoque atualizado ao vivo pela equipe do horto.':'Modo administrador: suas alterações aparecem na hora para os clientes.');
+  let ch=sb.channel('estoque').on('postgres_changes',{event:'*',schema:'public',table:'stock'},p=>{if(p.eventType==='DELETE'){const n={...stock};delete n[p.old.id];stock=n}else stock={...stock,[p.new.id]:p.new.data};render()});
+  if(!ro)ch=ch.on('postgres_changes',{event:'INSERT',schema:'public',table:'movs'},p=>{movs=[p.new.data,...movs].slice(0,40);renderMovs();if(openId&&openId!=='__new')renderSheet()});
+  ch.subscribe(x=>{if(x==='CHANNEL_ERROR'||x==='TIMED_OUT')say('Sem atualização ao vivo agora. Recarregue a página para ver os números mais recentes.')});
   const chk=r=>{if(r.error)throw r.error};
   return{
     async save(id,doc){chk(await sb.from('stock').upsert({id,data:doc}))},
